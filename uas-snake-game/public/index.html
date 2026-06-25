@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐍 贪吃蛇 - UAS OAuth2 示例</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 32px;
+      max-width: 700px;
+      width: 90%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .btn {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .btn-login {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      font-size: 16px;
+      padding: 12px 32px;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ff6b6b;
+      padding: 6px 14px;
+      font-size: 12px;
+    }
+
+    .btn-logout:hover {
+      background: rgba(255, 107, 107, 0.2);
+    }
+
+    .btn-control {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 10px 24px;
+    }
+
+    .btn-control:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-control:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .login-section {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .login-section h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .login-section p {
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 28px;
+      font-size: 14px;
+    }
+
+    .login-section .logo {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    /* --- 游戏区域 --- */
+    .game-area {
+      display: none;
+    }
+
+    .game-layout {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .game-left {
+      flex-shrink: 0;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      background: #1a1a2e;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      width: 400px;
+      height: 400px;
+    }
+
+    .score-board {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .score-board span {
+      font-weight: bold;
+      color: #ffd200;
+      font-size: 18px;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* 右侧边栏 */
+    .game-right {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .game-right h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .leaderboard {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .leaderboard-item:last-child {
+      border-bottom: none;
+    }
+
+    .leaderboard-item .rank {
+      color: rgba(255, 255, 255, 0.4);
+      width: 24px;
+    }
+
+    .leaderboard-item .name {
+      flex: 1;
+    }
+
+    .leaderboard-item .score {
+      color: #ffd200;
+      font-weight: bold;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 20px;
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 13px;
+    }
+
+    /* Game Over */
+    .game-over-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 12px;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .game-over-overlay.show {
+      display: flex;
+    }
+
+    .game-over-overlay h2 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .game-over-overlay p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 20px;
+    }
+
+    .game-over-overlay .final-score {
+      font-size: 48px;
+      color: #ffd200;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    /* 键盘提示 */
+    .key-hint {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .key-hint kbd {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    @media (max-width: 640px) {
+      .game-layout {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      canvas#gameCanvas {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1/1;
+      }
+
+      .game-right {
+        width: 100%;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- 顶部栏 -->
+    <div class="header">
+      <h1>🐍 贪吃蛇</h1>
+      <div class="user-info" id="userInfo" style="display:none;">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <span id="userName">-</span>
+        <button class="btn btn-logout" onclick="logout()">退出</button>
+      </div>
+    </div>
+
+    <!-- 登录区域 -->
+    <div class="login-section" id="loginSection">
+      <div class="logo">🐍</div>
+      <h2>贪吃蛇小游戏</h2>
+      <p>登录 UAS 账号后即可畅玩，成绩将记录在排行榜中</p>
+      <button class="btn btn-login" onclick="loginWithUas()">🔑 使用 UAS 登录</button>
+    </div>
+
+    <!-- 游戏区域 -->
+    <div class="game-area" id="gameArea">
+      <div class="game-layout">
+        <div class="game-left">
+          <div style="position:relative;">
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <div class="game-over-overlay" id="gameOverOverlay">
+              <h2>💀 游戏结束</h2>
+              <div class="final-score" id="finalScore">0</div>
+              <p id="finalScoreMsg">再接再厉!</p>
+              <button class="btn btn-login" onclick="restartGame()">🔄 再来一局</button>
+            </div>
+          </div>
+          <div class="score-board">
+            <span>分数: <span id="score">0</span></span>
+            <span>最高: <span id="highScore">0</span></span>
+          </div>
+          <div class="controls-row">
+            <button class="btn btn-control" id="startBtn" onclick="startGame()">▶ 开始游戏</button>
+            <button class="btn btn-control" onclick="restartGame()">🔄 重新开始</button>
+          </div>
+          <div class="key-hint">
+            <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 方向键移动 &nbsp;|&nbsp; <kbd>Space</kbd> 暂停
+          </div>
+        </div>
+        <div class="game-right">
+          <h3>🏆 排行榜</h3>
+          <div class="leaderboard" id="leaderboard">
+            <div class="no-data">暂无记录，快来挑战吧！</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =================== UAS OAuth2 配置 ===================
+    const UAS_CONFIG = {
+      baseUrl: 'http://localhost:8080',
+      frontendUrl: 'http://localhost:5176',
+      appKey: '',   // 由后端动态获取
+      callbackUrl: window.location.origin + '/callback'
+    };
+
+    // ==================== OAuth2 流程 ====================
+
+    /** 解析 URL 参数 */
+    function getQueryParams() {
+      const params = {};
+      const search = window.location.search.substring(1);
+      if (!search) return params;
+      search.split('&').forEach(pair => {
+        const [key, value] = pair.split('=');
+        params[decodeURIComponent(key)] = decodeURIComponent(value || '');
+      });
+      return params;
+    }
+
+    /** 登录：重定向到 UAS 前端登录页 */
+    function loginWithUas() {
+      const redirect = '/oauth/authorize?appKey=' + UAS_CONFIG.appKey +
+        '&redirectUri=' + encodeURIComponent(UAS_CONFIG.callbackUrl);
+      window.location.href = UAS_CONFIG.frontendUrl + '/#/login?redirect=' + encodeURIComponent(redirect);
+    }
+
+    /** 通过 code 换取 token，再获取用户信息 */
+    async function exchangeCode(code) {
+      try {
+        const tokenRes = await fetch(UAS_CONFIG.baseUrl + '/oauth/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            appKey: UAS_CONFIG.appKey,
+            appSecret: UAS_CONFIG.appSecret,
+            code: code,
+            grant_type: 'authorization_code'
+          })
+        });
+        const tokenData = await tokenRes.json();
+        if (tokenData.code !== 200) throw new Error(tokenData.message || '获取 token 失败');
+
+        const accessToken = tokenData.data.accessToken;
+
+        // 获取用户信息
+        const userRes = await fetch(UAS_CONFIG.baseUrl + '/oauth/userinfo', {
+          headers: { 'Authorization': 'Bearer ' + accessToken }
+        });
+        const userData = await userRes.json();
+        if (userData.code !== 200) throw new Error(userData.message || '获取用户信息失败');
+
+        // 保存登录信息
+        localStorage.setItem('snake_token', accessToken);
+        localStorage.setItem('snake_username', userData.data.username);
+        localStorage.setItem('snake_nickname', userData.data.nickname || userData.data.username);
+
+        // 清除 URL 中的 code/state
+        window.history.replaceState({}, '', window.location.pathname);
+        showGame();
+      } catch (err) {
+        alert('登录失败: ' + err.message);
+      }
+    }
+
+    /** 显示游戏界面 */
+    function showGame() {
+      const nickname = localStorage.getItem('snake_nickname') || localStorage.getItem('snake_username');
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('gameArea').style.display = 'block';
+      document.getElementById('userInfo').style.display = 'flex';
+      document.getElementById('userName').textContent = nickname;
+      document.getElementById('userAvatar').textContent = nickname.charAt(0).toUpperCase();
+      loadLeaderboard();
+    }
+
+    /** 登出 */
+    function logout() {
+      localStorage.removeItem('snake_token');
+      localStorage.removeItem('snake_username');
+      localStorage.removeItem('snake_nickname');
+      document.getElementById('loginSection').style.display = 'block';
+      document.getElementById('gameArea').style.display = 'none';
+      document.getElementById('userInfo').style.display = 'none';
+      resetGame();
+    }
+
+    // ==================== 贪吃蛇游戏 ====================
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const GRID_SIZE = 20;
+    const TILE_COUNT = 20; // 400/20
+
+    let snake = [{ x: 10, y: 10 }];
+    let food = { x: 15, y: 15 };
+    let direction = { x: 1, y: 0 };
+    let nextDirection = { x: 1, y: 0 };
+    let score = 0;
+    let highScore = parseInt(localStorage.getItem('snake_highScore') || '0');
+    let gameRunning = false;
+    let gamePaused = false;
+    let gameLoop = null;
+    let gameOverFlag = false;
+
+    document.getElementById('highScore').textContent = highScore;
+
+    function resetGame() {
+      stopGame();
+      snake = [{ x: 10, y: 10 }];
+      direction = { x: 1, y: 0 };
+      nextDirection = { x: 1, y: 0 };
+      score = 0;
+      gameRunning = false;
+      gamePaused = false;
+      gameOverFlag = false;
+      document.getElementById('score').textContent = '0';
+      document.getElementById('startBtn').textContent = '▶ 开始游戏';
+      document.getElementById('gameOverOverlay').classList.remove('show');
+      generateFood();
+      draw();
+    }
+
+    function startGame() {
+      if (gameRunning) return;
+      resetGame();
+      gameRunning = true;
+      gameOverFlag = false;
+      document.getElementById('startBtn').textContent = '⏸ 暂停';
+      document.getElementById('gameOverOverlay').classList.remove('show');
+      gameLoop = setInterval(update, 150);
+    }
+
+    function stopGame() {
+      if (gameLoop) {
+        clearInterval(gameLoop);
+        gameLoop = null;
+      }
+      gameRunning = false;
+      document.getElementById('startBtn').textContent = '▶ 开始游戏';
+    }
+
+    function togglePause() {
+      if (!gameRunning) return;
+      gamePaused = !gamePaused;
+      document.getElementById('startBtn').textContent = gamePaused ? '▶ 继续' : '⏸ 暂停';
+    }
+
+    function restartGame() {
+      resetGame();
+      startGame();
+    }
+
+    function generateFood() {
+      let newFood;
+      do {
+        newFood = {
+          x: Math.floor(Math.random() * TILE_COUNT),
+          y: Math.floor(Math.random() * TILE_COUNT)
+        };
+      } while (snake.some(seg => seg.x === newFood.x && seg.y === newFood.y));
+      food = newFood;
+    }
+
+    function update() {
+      if (gamePaused || gameOverFlag) return;
+
+      direction = { ...nextDirection };
+
+      const head = {
+        x: snake[0].x + direction.x,
+        y: snake[0].y + direction.y
+      };
+
+      // 撞墙
+      if (head.x < 0 || head.x >= TILE_COUNT || head.y < 0 || head.y >= TILE_COUNT) {
+        gameOver();
+        return;
+      }
+
+      // 撞自己
+      if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+        gameOver();
+        return;
+      }
+
+      snake.unshift(head);
+
+      // 吃食物
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        document.getElementById('score').textContent = score;
+        generateFood();
+      } else {
+        snake.pop();
+      }
+
+      draw();
+    }
+
+    function gameOver() {
+      gameOverFlag = true;
+      stopGame();
+
+      // 更新最高分
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('snake_highScore', highScore.toString());
+        document.getElementById('highScore').textContent = highScore;
+      }
+
+      // 显示 Game Over
+      document.getElementById('finalScore').textContent = score;
+      const msgs = ['再接再厉! 💪', '不错哦! 👏', '太厉害了! 🎉', '蛇王降临! 👑'];
+      const idx = Math.min(Math.floor(score / 30), msgs.length - 1);
+      document.getElementById('finalScoreMsg').textContent = msgs[idx];
+      document.getElementById('gameOverOverlay').classList.add('show');
+
+      // 保存分数到排行榜
+      saveScore(score);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 绘制网格
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= TILE_COUNT; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * GRID_SIZE, 0);
+        ctx.lineTo(i * GRID_SIZE, canvas.height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * GRID_SIZE);
+        ctx.lineTo(canvas.width, i * GRID_SIZE);
+        ctx.stroke();
+      }
+
+      // 绘制蛇
+      snake.forEach((seg, i) => {
+        const ratio = 1 - (i / snake.length) * 0.4;
+        ctx.fillStyle = i === 0
+          ? '#4ade80'
+          : `rgb(${74 + (1 - ratio) * 50}, ${222 - ratio * 50}, ${128 - ratio * 50})`;
+        ctx.shadowBlur = i === 0 ? 12 : 4;
+        ctx.shadowColor = '#4ade80';
+        ctx.beginPath();
+        ctx.roundRect(seg.x * GRID_SIZE + 1, seg.y * GRID_SIZE + 1, GRID_SIZE - 2, GRID_SIZE - 2, 4);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      // 绘制食物
+      ctx.fillStyle = '#f43f5e';
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = '#f43f5e';
+      ctx.beginPath();
+      const fx = food.x * GRID_SIZE + GRID_SIZE / 2;
+      const fy = food.y * GRID_SIZE + GRID_SIZE / 2;
+      ctx.arc(fx, fy, GRID_SIZE / 2 - 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // roundRect polyfill for canvas
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        if (r > w / 2) r = w / 2;
+        if (r > h / 2) r = h / 2;
+        this.moveTo(x + r, y);
+        this.lineTo(x + w - r, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r);
+        this.lineTo(x + w, y + h - r);
+        this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        this.lineTo(x + r, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r);
+        this.lineTo(x, y + r);
+        this.quadraticCurveTo(x, y, x + r, y);
+        this.closePath();
+        return this;
+      };
+    }
+
+    // ==================== 键盘控制 ====================
+
+    document.addEventListener('keydown', (e) => {
+      if (!gameRunning && e.key !== ' ') return;
+
+      switch (e.key) {
+        case 'ArrowUp':
+          if (direction.y !== 1) nextDirection = { x: 0, y: -1 };
+          e.preventDefault();
+          break;
+        case 'ArrowDown':
+          if (direction.y !== -1) nextDirection = { x: 0, y: 1 };
+          e.preventDefault();
+          break;
+        case 'ArrowLeft':
+          if (direction.x !== 1) nextDirection = { x: -1, y: 0 };
+          e.preventDefault();
+          break;
+        case 'ArrowRight':
+          if (direction.x !== -1) nextDirection = { x: 1, y: 0 };
+          e.preventDefault();
+          break;
+        case ' ':
+          e.preventDefault();
+          if (!gameRunning) {
+            startGame();
+          } else {
+            togglePause();
+          }
+          break;
+      }
+    });
+
+    // ==================== 排行榜 ====================
+
+    async function saveScore(score) {
+      const username = localStorage.getItem('snake_username');
+      if (!username) return;
+
+      // 先获取现有排行榜
+      let leaderboard = JSON.parse(localStorage.getItem('snake_leaderboard') || '[]');
+      const existing = leaderboard.find(item => item.username === username);
+      if (existing) {
+        if (score > existing.score) existing.score = score;
+      } else {
+        leaderboard.push({ username, nickname: localStorage.getItem('snake_nickname') || username, score });
+      }
+
+      leaderboard.sort((a, b) => b.score - a.score);
+      leaderboard = leaderboard.slice(0, 10); // 只保留前10
+      localStorage.setItem('snake_leaderboard', JSON.stringify(leaderboard));
+      loadLeaderboard();
+    }
+
+    function loadLeaderboard() {
+      const container = document.getElementById('leaderboard');
+      const leaderboard = JSON.parse(localStorage.getItem('snake_leaderboard') || '[]');
+      const currentUser = localStorage.getItem('snake_username');
+
+      if (leaderboard.length === 0) {
+        container.innerHTML = '<div class="no-data">暂无记录，快来挑战吧！</div>';
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      container.innerHTML = leaderboard.map((item, i) => {
+        const rank = i < 3 ? medals[i] : `<span class="rank">${i + 1}</span>`;
+        const isMe = item.username === currentUser ? ' (你)' : '';
+        return `<div class="leaderboard-item">
+          ${rank}
+          <span class="name">${item.nickname}${isMe}</span>
+          <span class="score">${item.score}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // ==================== 初始化 ====================
+
+    // 通过 API 获取 appKey 和 appSecret（也可以硬编码，这里用刚才注册的应用）
+    UAS_CONFIG.appKey = 'b1fbf25a13b643fc902536c6649cfb16';
+    UAS_CONFIG.appSecret = 'sk_ad4673bf71734f769d1aa0e499f6bbc4';
+
+    // 检查是否从 OAuth2 回调回来
+    (function init() {
+      const params = getQueryParams();
+      if (params.code) {
+        exchangeCode(params.code);
+      } else if (localStorage.getItem('snake_token')) {
+        showGame();
+      }
+      resetGame();
+    })();
+  </script>
+</body>
+
+</html>

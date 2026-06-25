@@ -1,0 +1,13 @@
+{
+  "name": "uas-snake-game",
+  "version": "1.0.0",
+  "description": "贪吃蛇小游戏 - UAS OAuth2 第三方应用示例",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

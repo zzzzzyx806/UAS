@@ -1,0 +1,138 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+# OAuth2 配置
+oauth:
+  frontend-url: http://localhost:5176
+
+spring:
+  application:
+    name: uas-admin
+  
+  # MySQL 8 数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/uas_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      auto-commit: true
+      idle-timeout: 30000
+      pool-name: UasHikariCP
+      max-lifetime: 1800000
+      connection-timeout: 30000
+      connection-test-query: SELECT 1
+
+  # SQL 初始化（自动创建 uas_app 表）
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/init_uas_app.sql,classpath:sql/init_u_login_log.sql,classpath:sql/init_oauth_code.sql
+      continue-on-error: true
+
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: 
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1ms
+          max-idle: 8
+          min-idle: 0
+
+  # RabbitMQ 配置
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+
+# MyBatis Plus 配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*Mapper.xml
+  type-aliases-package: com.uas.**.domain.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    call-setters-on-nulls: true
+    jdbc-type-for-null: 'null'
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Sa-Token 配置
+sa-token:
+  # token名称 (同时也是cookie名称)
+  token-name: Authorization
+  # token有效期，单位s 默认30天, -1代表永不过期
+  timeout: 2592000
+  # token临时有效期 (指定时间内无操作就视为token过期) 单位: 秒
+  active-timeout: -1
+  # 是否允许同一账号并发登录 (为true时允许一起登录, 为false时新登录挤掉旧登录)
+  is-concurrent: true
+  # 在多人登录同一账号时，是否共用一个token (为true时所有登录共用一个token, 为false时每次登录新建一个token)
+  is-share: false
+  # token风格
+  token-style: uuid
+  # 是否输出操作日志
+  is-log: false
+  # 是否从cookie中读取token
+  is-read-cookie: false
+  # 是否从header中读取token
+  is-read-header: true
+  # token前缀
+  token-prefix: Bearer
+
+# AJ-Captcha 验证码配置
+captcha:
+  # 验证码类型: blockPuzzle 滑块拼图 clickWord 文字点选
+  type: blockPuzzle
+  # 水印
+  water-mark: UAS
+  # 缓存类型: local 本地缓存 redis Redis缓存
+  cache-type: redis
+  # 拼图滑块底图路径
+  jigsaw: classpath:jigsaw
+  # 点选文字底图路径
+  pic-click: classpath:pic-click
+  # 拼图底图原始图片存储路径
+  original: classpath:original
+
+# Knife4j Swagger API 文档配置
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+    swagger-model-name: UAS API文档
+
+# SpringDoc OpenAPI 配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+  packages-to-scan: com.uas
+  paths-to-match: /**
+
+# 日志配置
+logging:
+  level:
+    com.uas: debug
+    org.springframework: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
