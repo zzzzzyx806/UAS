@@ -363,8 +363,8 @@
     // =================== UAS OAuth2 配置 ===================
     const UAS_CONFIG = {
       baseUrl: 'http://localhost:8080',
-      frontendUrl: 'http://localhost:5176',
-      appKey: '',   // 由后端动态获取
+      frontendUrl: 'http://localhost:5173',
+      appKey: '',
       callbackUrl: window.location.origin + '/callback'
     };
 
@@ -725,8 +725,8 @@
     // ==================== 初始化 ====================
 
     // 通过 API 获取 appKey 和 appSecret（也可以硬编码，这里用刚才注册的应用）
-    UAS_CONFIG.appKey = 'b1fbf25a13b643fc902536c6649cfb16';
-    UAS_CONFIG.appSecret = 'sk_ad4673bf71734f769d1aa0e499f6bbc4';
+    UAS_CONFIG.appKey = '1386d349336b419f97eeb6e177325267';
+    UAS_CONFIG.appSecret = 'sk_1c547e8567c74d1b8cef43c43752e710';
 
     // 检查是否从 OAuth2 回调回来
     (function init() {

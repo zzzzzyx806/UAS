@@ -5,7 +5,7 @@ server:
 
 # OAuth2 配置
 oauth:
-  frontend-url: http://localhost:5176
+  frontend-url: http://localhost:5173
 
 spring:
   application:
@@ -14,9 +14,9 @@ spring:
   # MySQL 8 数据源配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/uas_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: root
+    url: jdbc:mysql://localhost:3306/uas_system?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: uas_system_admin
+    password: zzzzzyx888
     hikari:
       minimum-idle: 5
       maximum-pool-size: 20
