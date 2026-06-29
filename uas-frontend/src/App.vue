@@ -26,7 +26,8 @@ async function handleLogout() {
 const menuItems = [
   { path: '/', label: '用户管理', icon: 'User' },
   { path: '/apps', label: '应用管理', icon: 'Setting' },
-  { path: '/login-logs', label: '登录日志', icon: 'Document' }
+  { path: '/login-logs', label: '登录日志', icon: 'Document' },
+  { path: '/operation-logs', label: '操作日志', icon: 'Operation' }
 ]
 </script>
 

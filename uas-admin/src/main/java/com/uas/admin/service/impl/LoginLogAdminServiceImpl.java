@@ -21,12 +21,24 @@ public class LoginLogAdminServiceImpl implements LoginLogAdminService {
     @Override
     public Page<LoginLogVO> listPage(LoginLogQueryDTO queryDTO) {
         Page<LoginLogVO> page = new Page<>(queryDTO.getPageNum(), queryDTO.getPageSize());
-        IPage<LoginLogVO> result = loginLogMapper.selectLoginLogPage(
-                page,
+        
+        Long total = loginLogMapper.selectLoginLogCount(
                 queryDTO.getLoginType(),
                 queryDTO.getBeginTime(),
                 queryDTO.getEndTime()
         );
-        return (Page<LoginLogVO>) result;
+        page.setTotal(total != null ? total : 0);
+        
+        if (page.getTotal() > 0) {
+            IPage<LoginLogVO> result = loginLogMapper.selectLoginLogPage(
+                    page,
+                    queryDTO.getLoginType(),
+                    queryDTO.getBeginTime(),
+                    queryDTO.getEndTime()
+            );
+            page.setRecords(result.getRecords());
+        }
+        
+        return page;
     }
 }

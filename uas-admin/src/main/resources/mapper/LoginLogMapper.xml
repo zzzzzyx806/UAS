@@ -28,4 +28,20 @@
         ORDER BY l.create_time DESC
     </select>
 
+    <select id="selectLoginLogCount" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM u_login_log l
+        LEFT JOIN sys_user u ON l.user_id = u.id
+        WHERE l.deleted = 0
+        <if test="loginType != null and loginType != ''">
+            AND l.login_type = #{loginType}
+        </if>
+        <if test="beginTime != null and beginTime != ''">
+            AND l.create_time &gt;= #{beginTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND l.create_time &lt;= #{endTime}
+        </if>
+    </select>
+
 </mapper>

@@ -18,6 +18,7 @@ public class LoginLogServiceImpl extends ServiceImpl<AuthLoginLogMapper, LoginLo
         log.setUserId(userId);
         log.setLoginType(loginType);
         log.setIp(ip);
+        log.setDeleted(0);
         save(log);
     }
 }

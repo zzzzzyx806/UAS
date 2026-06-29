@@ -6,6 +6,7 @@ import com.uas.admin.domain.dto.SystemUserDTO;
 import com.uas.admin.domain.dto.SystemUserQueryDTO;
 import com.uas.admin.domain.vo.SystemUserVO;
 import com.uas.admin.service.SystemUserService;
+import com.uas.admin.annotation.OperLog;
 import com.uas.common.core.domain.AjaxResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,6 +32,7 @@ public class SystemUserController {
      */
     @Operation(summary = "分页查询用户列表")
     @GetMapping("/list")
+    @OperLog(module = "用户管理", description = "查询用户列表", operationType = "SELECT")
     public AjaxResult list(SystemUserQueryDTO queryDTO) {
         Page<SystemUserVO> page = userService.listPage(queryDTO);
         return AjaxResult.success(page);
@@ -41,6 +43,7 @@ public class SystemUserController {
      */
     @Operation(summary = "新增用户")
     @PostMapping
+    @OperLog(module = "用户管理", description = "新增用户", operationType = "INSERT")
     public AjaxResult add(@Valid @RequestBody SystemUserDTO dto) {
         boolean result = userService.add(dto);
         return result ? AjaxResult.success() : AjaxResult.error("新增用户失败");
@@ -51,6 +54,7 @@ public class SystemUserController {
      */
     @Operation(summary = "修改用户")
     @PutMapping
+    @OperLog(module = "用户管理", description = "修改用户", operationType = "UPDATE")
     public AjaxResult update(@Valid @RequestBody SystemUserDTO dto) {
         boolean result = userService.update(dto);
         return result ? AjaxResult.success() : AjaxResult.error("修改用户失败");
@@ -61,6 +65,7 @@ public class SystemUserController {
      */
     @Operation(summary = "删除用户")
     @DeleteMapping("/{id}")
+    @OperLog(module = "用户管理", description = "删除用户", operationType = "DELETE")
     public AjaxResult delete(@Parameter(description = "用户ID") @PathVariable Long id) {
         boolean result = userService.delete(id);
         return result ? AjaxResult.success() : AjaxResult.error("删除用户失败");

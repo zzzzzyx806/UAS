@@ -35,9 +35,9 @@
     </properties>
 
     <modules>
-        <module>uas-admin</module>
         <module>uas-common</module>
         <module>uas-auth</module>
+        <module>uas-admin</module>
     </modules>
 
     <dependencyManagement>

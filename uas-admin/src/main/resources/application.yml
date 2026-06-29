@@ -27,11 +27,11 @@ spring:
       connection-timeout: 30000
       connection-test-query: SELECT 1
 
-  # SQL 初始化（自动创建 uas_app 表）
+  # SQL 初始化（自动创建表）
   sql:
     init:
       mode: always
-      schema-locations: classpath:sql/init_uas_app.sql,classpath:sql/init_u_login_log.sql,classpath:sql/init_oauth_code.sql
+      schema-locations: classpath:sql/init_uas_app.sql,classpath:sql/init_u_login_log.sql,classpath:sql/init_oauth_code.sql,classpath:sql/init_sys_operation_log.sql
       continue-on-error: true
 
   # Redis 配置

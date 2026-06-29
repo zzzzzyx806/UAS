@@ -22,6 +22,7 @@ const pagination = reactive({
 
 const form = reactive({
   id: null,
+  username: '',
   phone: '',
   password: '',
   nickname: '',
@@ -103,6 +104,7 @@ function handleReset() {
 function handleAdd() {
   isEdit.value = false
   form.id = null
+  form.username = ''
   form.phone = ''
   form.password = ''
   form.nickname = ''
@@ -114,6 +116,7 @@ function handleAdd() {
 function handleEdit(row) {
   isEdit.value = true
   form.id = row.id
+  form.username = row.username
   form.phone = row.phone
   form.password = ''
   form.nickname = row.nickname
@@ -123,8 +126,8 @@ function handleEdit(row) {
 }
 
 async function handleSubmit() {
-  if (!form.phone) {
-    ElMessage.warning('请输入手机号')
+  if (!form.username) {
+    ElMessage.warning('请输入用户名')
     return
   }
   if (!isEdit.value && !form.password) {
@@ -136,6 +139,7 @@ async function handleSubmit() {
     if (isEdit.value) {
       await updateUser({
         id: form.id,
+        username: form.username,
         phone: form.phone,
         password: form.password,
         nickname: form.nickname,
@@ -145,7 +149,7 @@ async function handleSubmit() {
       ElMessage.success('修改成功')
     } else {
       await addUser({
-        username: form.phone,
+        username: form.username,
         password: form.password,
         nickname: form.nickname,
         phone: form.phone,
@@ -250,6 +254,7 @@ onMounted(() => {
 
     <ElTable :data="tableData" :loading="loading" @selection-change="handleSelectionChange">
       <ElTableColumn type="selection" width="50" />
+      <ElTableColumn prop="username" label="用户名" />
       <ElTableColumn prop="phone" label="手机号">
         <template #default="{ row }">
           {{ desensitizePhone(row.phone) }}
@@ -297,6 +302,9 @@ onMounted(() => {
 
     <ElDialog :title="isEdit ? '编辑用户' : '新增用户'" v-model="dialogVisible" @close="dialogVisible = false">
       <ElForm :model="form" label-width="80px">
+        <ElFormItem label="用户名">
+          <ElInput v-model="form.username" placeholder="请输入用户名" />
+        </ElFormItem>
         <ElFormItem label="手机号">
           <ElInput v-model="form.phone" placeholder="请输入手机号" />
         </ElFormItem>

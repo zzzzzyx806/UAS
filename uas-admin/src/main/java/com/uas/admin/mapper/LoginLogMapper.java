@@ -25,4 +25,16 @@ public interface LoginLogMapper {
                                          @Param("loginType") String loginType,
                                          @Param("beginTime") String beginTime,
                                          @Param("endTime") String endTime);
+
+    /**
+     * 查询登录日志总数
+     *
+     * @param loginType 登录方式
+     * @param beginTime 开始时间
+     * @param endTime   结束时间
+     * @return 日志总数
+     */
+    Long selectLoginLogCount(@Param("loginType") String loginType,
+                            @Param("beginTime") String beginTime,
+                            @Param("endTime") String endTime);
 }

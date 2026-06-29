@@ -23,6 +23,12 @@ const routes = [
     name: 'LoginLogList',
     component: () => import('../views/LogList.vue'),
     meta: { requiresAuth: true, roles: ['admin'] }
+  },
+  {
+    path: '/operation-logs',
+    name: 'OperationLogList',
+    component: () => import('../views/OperationLogList.vue'),
+    meta: { requiresAuth: true, roles: ['admin'] }
   }
 ]
 
